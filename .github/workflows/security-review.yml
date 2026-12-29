@@ -45,7 +45,7 @@ env:
 jobs:
   review:
     name: Review the diff for vulnerabilities
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, pc-linux]
     steps:
       - uses: actions/checkout@v4
         with:
