@@ -11,7 +11,7 @@ on:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, pc-linux]
 
     services:
       postgres:
@@ -108,7 +108,7 @@ jobs:
   # container on a VM (docker-compose.prod.yml) and not as functions here.
   deploy:
     name: Deploy website to Vercel
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, pc-linux]
     needs: [verify]
     # A pull request is a commit that has not landed; it gets the checks and
     # not the production credentials. Previews still come from Vercel's git
@@ -237,7 +237,7 @@ jobs:
   # against the commit it has just verified.
   deploy-api:
     name: Release the API to its host
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, pc-linux]
     needs: [verify]
     if: github.event_name != 'pull_request' && github.ref_name == 'main'
     timeout-minutes: 25
@@ -353,3 +353,8 @@ jobs:
             echo
             echo "\`https://$API_DOMAIN/health\` reports commit \`$GITHUB_SHA\`."
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # This runs on a PC that is kept, not a throwaway machine, so the key must not stay behind.
+      - name: Remove the deploy key
+        if: always()
+        run: rm -f ~/.ssh/id_deploy
